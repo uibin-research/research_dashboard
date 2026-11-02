@@ -10,7 +10,7 @@ st.set_page_config(page_title="연구실적 대시보드", layout="wide")
 
 DEFAULT_FILE = Path(__file__).parent / "rawdata_2608.xlsx"
 MONTH_ORDER = ["3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월", "1월", "2월"]
-RESEARCH_MONTHS = [9, 8, 7]
+RESEARCH_MONTHS = [10, 9, 8, 7]
 
 BG_COLOR = "#F5F7FA"
 SIDEBAR_COLOR = "#0D2B5E"
@@ -199,7 +199,7 @@ def empty_perf_df():
 
 
 def render_research_page(month, current_approved, prev_month, prev_approved, current_unapproved):
-    st.title(f"{month}월 연구실적 개요")
+    st.title(f"{month}월 연구실적")
 
     combined_current = pd.concat([current_approved, current_unapproved], ignore_index=True)
 
@@ -305,7 +305,7 @@ def render_research_page(month, current_approved, prev_month, prev_approved, cur
 
 
 def render_collab_page(month, df_sheet):
-    st.title(f"{month}월 산학협력 개요")
+    st.title(f"{month}월 산학협력")
 
     if df_sheet is None or df_sheet.empty:
         st.warning(f"{month}월산단 시트를 찾을 수 없습니다.")
@@ -474,23 +474,23 @@ unapproved_data = data["unapproved_data"]
 collab_data = data["collab_data"]
 year_sheets = data["year_sheets"]
 
-MONTHLY_PAGES = []
-for m in RESEARCH_MONTHS:
-    MONTHLY_PAGES.append(f"{m}월 연구실적 개요")
-    MONTHLY_PAGES.append(f"{m}월 산학협력 개요")
+RESEARCH_PAGES = [f"{m}월 연구실적" for m in RESEARCH_MONTHS]
+COLLAB_PAGES = [f"{m}월 산학협력" for m in RESEARCH_MONTHS]
 YEAR_PAGE = "연도별 월별 연구실적 추이"
 
-nav_choice = st.sidebar.radio("메뉴", [YEAR_PAGE, "월별 현황"])
-if nav_choice == "월별 현황":
-    page = st.sidebar.selectbox("페이지 선택", MONTHLY_PAGES)
+nav_choice = st.sidebar.radio("메뉴", [YEAR_PAGE, "연구실적", "산학협력"])
+if nav_choice == "연구실적":
+    page = st.sidebar.selectbox("페이지 선택", RESEARCH_PAGES)
+elif nav_choice == "산학협력":
+    page = st.sidebar.selectbox("페이지 선택", COLLAB_PAGES)
 else:
     page = YEAR_PAGE
 
 st.sidebar.markdown("---")
 st.sidebar.caption(f"데이터 파일: {file_to_use.name}")
 
-matched_research = re.match(r"^(\d{1,2})월 연구실적 개요$", page)
-matched_collab = re.match(r"^(\d{1,2})월 산학협력 개요$", page)
+matched_research = re.match(r"^(\d{1,2})월 연구실적$", page)
+matched_collab = re.match(r"^(\d{1,2})월 산학협력$", page)
 
 if matched_research:
     month = int(matched_research.group(1))
